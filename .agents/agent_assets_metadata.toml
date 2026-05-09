@@ -1,0 +1,19 @@
+uploads = []
+
+[[generated]]
+id = "Dw8VpF-80Py46kyq8sNcT"
+uri = "file://attached_assets/generated_images/tilemistri_mascot_logo.png"
+type = "image"
+title = "tilemistri partner mascot logo"
+
+[[generated]]
+id = "t3Bnp9fh3ewC8J51eHey7"
+uri = "file://attached_assets/generated_images/tilemistri_character_only.png"
+type = "image"
+title = "tilemistri character transparent"
+
+[[outputs]]
+id = "tWdxiQFNFZDQR5hg43voV"
+uri = "file://attached_assets/generated_images/tilemistri_mascot_logo.png"
+type = "image"
+title = "TileMistri Partner — Mascot Logo"

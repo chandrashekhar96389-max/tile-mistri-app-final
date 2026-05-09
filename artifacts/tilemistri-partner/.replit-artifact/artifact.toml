@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "TileMistri Partner"
+version = "1.0.0"
+id = "artifacts/tilemistri-partner"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 25119
+
+[services.development]
+run = "pnpm --filter @workspace/tilemistri-partner run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tilemistri-partner", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/tilemistri-partner", "run", "serve" ]
+
+[services.env]
+PORT = "25119"
+BASE_PATH = "/"
