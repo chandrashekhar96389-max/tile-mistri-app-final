@@ -144,11 +144,13 @@ export default function LoginScreen() {
           {/* Logo */}
           <Animated.View style={[styles.logoSection, logoAnimStyle]}>
             <Animated.View style={[styles.logoGlow, pulseStyle]} />
-            <Image
-              source={require("../assets/images/icon.png")}
-              style={styles.logo}
-              contentFit="contain"
-            />
+            <View style={styles.logoCircle}>
+              <Image
+                source={require("../assets/images/icon.png")}
+                style={styles.logo}
+                contentFit="cover"
+              />
+            </View>
           </Animated.View>
 
           {/* Brand */}
@@ -319,11 +321,19 @@ const styles = StyleSheet.create({
   },
   logoGlow: {
     position: "absolute",
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: "rgba(255,138,0,0.18)",
-    top: -10,
+    width: 148,
+    height: 148,
+    borderRadius: 74,
+    backgroundColor: "rgba(255,138,0,0.2)",
+    top: 0,
+  },
+  logoCircle: {
+    width: 128,
+    height: 128,
+    borderRadius: 64,
+    overflow: "hidden",
+    borderWidth: 3,
+    borderColor: "#FF8A00",
   },
   logo: {
     width: 128,
