@@ -1,5 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { db } from "@/lib/firebase";
+import {
+  seedJobsIfEmpty,
+  listenToJobs,
+  updateJobStatus,
+  savePartnerProfile,
+} from "@/lib/firebaseService";
 
 export interface Job {
   id: string;
@@ -42,12 +49,15 @@ export interface PartnerProfile {
   profilePhoto?: string;
 }
 
+export type FirebaseStatus = "connecting" | "connected" | "error" | "offline";
+
 interface AppContextType {
   profile: PartnerProfile;
   jobs: Job[];
   earnings: Earning[];
   activeJobs: Job[];
   isLoggedIn: boolean;
+  firebaseStatus: FirebaseStatus;
   login: () => void;
   logout: () => void;
   acceptJob: (jobId: string) => void;
@@ -58,7 +68,7 @@ interface AppContextType {
 
 const MOCK_JOBS: Job[] = [
   {
-    id: "1",
+    id: "job_1",
     title: "Bathroom Tile Fitting",
     location: "Koramangala, Bangalore",
     distance: "2.3 km",
@@ -70,11 +80,11 @@ const MOCK_JOBS: Job[] = [
     customerPhone: "+91 98765 43210",
     postedAt: "10 min ago",
     scheduledDate: "Tomorrow, 9:00 AM",
-    description: "Full bathroom tile fitting including floor and walls. Customer has already purchased tiles. Need expert grouting skills.",
-    rating: undefined,
+    description:
+      "Full bathroom tile fitting including floor and walls. Customer has already purchased tiles. Need expert grouting skills.",
   },
   {
-    id: "2",
+    id: "job_2",
     title: "Kitchen Floor Tiling",
     location: "Indiranagar, Bangalore",
     distance: "4.1 km",
@@ -86,11 +96,11 @@ const MOCK_JOBS: Job[] = [
     customerPhone: "+91 87654 32109",
     postedAt: "25 min ago",
     scheduledDate: "Today, 3:00 PM",
-    description: "Large kitchen floor area. Requires precision cutting around cabinets and appliances. Vitrified tile experience required.",
-    rating: undefined,
+    description:
+      "Large kitchen floor area. Requires precision cutting around cabinets and appliances. Vitrified tile experience required.",
   },
   {
-    id: "3",
+    id: "job_3",
     title: "Living Room Marble Work",
     location: "HSR Layout, Bangalore",
     distance: "6.8 km",
@@ -102,11 +112,11 @@ const MOCK_JOBS: Job[] = [
     customerPhone: "+91 76543 21098",
     postedAt: "1 hr ago",
     scheduledDate: "Day after tomorrow, 8:00 AM",
-    description: "Premium marble flooring for large living room. Italian marble tiles provided. Need experienced marble specialist.",
-    rating: undefined,
+    description:
+      "Premium marble flooring for large living room. Italian marble tiles provided. Need experienced marble specialist.",
   },
   {
-    id: "4",
+    id: "job_4",
     title: "Balcony Anti-Skid Tiles",
     location: "Whitefield, Bangalore",
     distance: "12.5 km",
@@ -118,11 +128,11 @@ const MOCK_JOBS: Job[] = [
     customerPhone: "+91 65432 10987",
     postedAt: "2 hr ago",
     scheduledDate: "This weekend, 10:00 AM",
-    description: "Balcony floor with anti-skid tiles. Waterproofing required before tile fitting. Small but urgent job.",
-    rating: undefined,
+    description:
+      "Balcony floor with anti-skid tiles. Waterproofing required before tile fitting. Small but urgent job.",
   },
   {
-    id: "5",
+    id: "job_5",
     title: "Terrace Waterproof Tiling",
     location: "JP Nagar, Bangalore",
     distance: "8.2 km",
@@ -134,8 +144,8 @@ const MOCK_JOBS: Job[] = [
     customerPhone: "+91 54321 09876",
     postedAt: "Yesterday",
     scheduledDate: "In progress",
-    description: "Large terrace tiling with waterproofing. Multiple day job. Accommodation available.",
-    rating: undefined,
+    description:
+      "Large terrace tiling with waterproofing. Multiple day job. Accommodation available.",
   },
 ];
 
@@ -168,12 +178,44 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [jobs, setJobs] = useState<Job[]>(MOCK_JOBS);
   const [earnings] = useState<Earning[]>(MOCK_EARNINGS);
   const [profile] = useState<PartnerProfile>(MOCK_PROFILE);
+  const [firebaseStatus, setFirebaseStatus] = useState<FirebaseStatus>("connecting");
+  const unsubscribeRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     AsyncStorage.getItem("tm_logged_in").then((val) => {
       if (val === "true") setIsLoggedIn(true);
     });
+
+    // Connect Firestore directly (no auth required with open security rules)
+    initFirestore();
+
+    return () => {
+      unsubscribeRef.current?.();
+    };
   }, []);
+
+  const initFirestore = async () => {
+    try {
+      // Seed sample jobs if Firestore is empty
+      await seedJobsIfEmpty(MOCK_JOBS);
+
+      // Save demo partner profile
+      await savePartnerProfile("demo_partner", MOCK_PROFILE);
+
+      setFirebaseStatus("connected");
+
+      // Listen to real-time job updates
+      unsubscribeRef.current = listenToJobs((firestoreJobs) => {
+        if (firestoreJobs.length > 0) {
+          setJobs(firestoreJobs);
+        }
+      });
+    } catch (err: any) {
+      console.warn("Firestore init error:", err?.message ?? err);
+      setFirebaseStatus("offline");
+      // App continues working with mock data
+    }
+  };
 
   const login = async () => {
     await AsyncStorage.setItem("tm_logged_in", "true");
@@ -185,16 +227,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setIsLoggedIn(false);
   };
 
-  const acceptJob = (jobId: string) => {
+  const acceptJob = async (jobId: string) => {
     setJobs((prev) =>
       prev.map((j) => (j.id === jobId ? { ...j, status: "active" as const } : j))
     );
+    try {
+      await updateJobStatus(jobId, "active");
+    } catch (e) {
+      console.warn("Firestore update failed:", e);
+    }
   };
 
-  const completeJob = (jobId: string) => {
+  const completeJob = async (jobId: string) => {
     setJobs((prev) =>
       prev.map((j) => (j.id === jobId ? { ...j, status: "completed" as const } : j))
     );
+    try {
+      await updateJobStatus(jobId, "completed");
+    } catch (e) {
+      console.warn("Firestore update failed:", e);
+    }
   };
 
   const activeJobs = jobs.filter((j) => j.status === "active");
@@ -213,6 +265,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         earnings,
         activeJobs,
         isLoggedIn,
+        firebaseStatus,
         login,
         logout,
         acceptJob,

@@ -29,6 +29,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CountryPicker } from "@/components/CountryPicker";
+import { FirebaseBadge } from "@/components/FirebaseBadge";
 import { useApp } from "@/context/AppContext";
 import { DEFAULT_COUNTRY } from "@/data/countries";
 import type { Country } from "@/data/countries";
@@ -160,6 +161,9 @@ export default function LoginScreen() {
               <Text style={styles.partnerText}>PARTNER</Text>
             </View>
             <Text style={styles.tagline}>Professional Tile Work Platform</Text>
+            <View style={{ marginTop: 10 }}>
+              <FirebaseBadge />
+            </View>
           </Animated.View>
 
           {/* Form Card */}

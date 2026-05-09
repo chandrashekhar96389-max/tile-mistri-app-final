@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "527699156964",
+    "project_id": "tilemistri-3d2d2",
+    "storage_bucket": "tilemistri-3d2d2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:527699156964:android:eee9af813e7cff2c0a71f1",
+        "android_client_info": {
+          "package_name": "com.tilemistri.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhKM8HKKI28gOgpHDp8IZ_gUbnPQMYewA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
