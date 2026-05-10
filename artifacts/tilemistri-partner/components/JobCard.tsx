@@ -3,7 +3,6 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { Job } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -14,17 +13,9 @@ interface JobCardProps {
 
 export function JobCard({ job, compact }: JobCardProps) {
   const colors = useColors();
-  const scale = useSharedValue(1);
-
-  const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-
-  const onPressIn = () => {
-    scale.value = withSpring(0.97, { damping: 15, stiffness: 300 });
-    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  };
-  const onPressOut = () => { scale.value = withSpring(1, { damping: 15, stiffness: 300 }); };
 
   const onPress = () => {
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push(`/job/${job.id}`);
   };
 
@@ -32,53 +23,51 @@ export function JobCard({ job, compact }: JobCardProps) {
   const statusLabel = job.status === "active" ? "IN PROGRESS" : job.status === "completed" ? "COMPLETED" : "AVAILABLE";
 
   return (
-    <Animated.View style={animStyle}>
-      <Pressable onPressIn={onPressIn} onPressOut={onPressOut} onPress={onPress}>
-        <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <View style={styles.header}>
-            <View style={styles.titleRow}>
-              <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
-              <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
-            </View>
-            <Text style={[styles.payment, { color: colors.gold }]}>
-              ₹{job.payment.toLocaleString("en-IN")}
+    <Pressable onPress={onPress} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={styles.header}>
+          <View style={styles.titleRow}>
+            <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+            <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
+          </View>
+          <Text style={[styles.payment, { color: colors.gold }]}>
+            ₹{job.payment.toLocaleString("en-IN")}
+          </Text>
+        </View>
+
+        <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={1}>
+          {job.title}
+        </Text>
+
+        <View style={styles.meta}>
+          <View style={styles.metaItem}>
+            <Feather name="map-pin" size={13} color={colors.mutedForeground} />
+            <Text style={[styles.metaText, { color: colors.mutedForeground }]} numberOfLines={1}>
+              {job.location}
             </Text>
           </View>
-
-          <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={1}>
-            {job.title}
-          </Text>
-
-          <View style={styles.meta}>
-            <View style={styles.metaItem}>
-              <Feather name="map-pin" size={13} color={colors.mutedForeground} />
-              <Text style={[styles.metaText, { color: colors.mutedForeground }]} numberOfLines={1}>
-                {job.location}
-              </Text>
-            </View>
-            <View style={styles.metaItem}>
-              <MaterialCommunityIcons name="ruler-square" size={13} color={colors.mutedForeground} />
-              <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
-                {job.area} sqft
-              </Text>
-            </View>
+          <View style={styles.metaItem}>
+            <MaterialCommunityIcons name="ruler-square" size={13} color={colors.mutedForeground} />
+            <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
+              {job.area} sqft
+            </Text>
           </View>
-
-          {!compact && (
-            <View style={styles.footer}>
-              <View style={[styles.badge, { backgroundColor: colors.surface }]}>
-                <Text style={[styles.badgeText, { color: colors.foreground }]}>{job.tileType}</Text>
-              </View>
-              <View style={styles.distanceRow}>
-                <Feather name="navigation" size={12} color={colors.orange} />
-                <Text style={[styles.distance, { color: colors.orange }]}>{job.distance}</Text>
-              </View>
-              <Text style={[styles.time, { color: colors.mutedForeground }]}>{job.postedAt}</Text>
-            </View>
-          )}
         </View>
-      </Pressable>
-    </Animated.View>
+
+        {!compact && (
+          <View style={styles.footer}>
+            <View style={[styles.badge, { backgroundColor: colors.surface }]}>
+              <Text style={[styles.badgeText, { color: colors.foreground }]}>{job.tileType}</Text>
+            </View>
+            <View style={styles.distanceRow}>
+              <Feather name="navigation" size={12} color={colors.orange} />
+              <Text style={[styles.distance, { color: colors.orange }]}>{job.distance}</Text>
+            </View>
+            <Text style={[styles.time, { color: colors.mutedForeground }]}>{job.postedAt}</Text>
+          </View>
+        )}
+      </View>
+    </Pressable>
   );
 }
 

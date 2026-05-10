@@ -13,15 +13,9 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native";
-import Animated, {
-  FadeIn,
-  FadeOut,
-  SlideInDown,
-  SlideOutDown,
-} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { COUNTRIES, Country, DEFAULT_COUNTRY } from "@/data/countries";
+import { COUNTRIES, Country } from "@/data/countries";
 import { useColors } from "@/hooks/useColors";
 
 interface CountryPickerProps {
@@ -77,26 +71,17 @@ export function CountryPicker({ selected, onSelect }: CountryPickerProps) {
           onPress={() => handleSelect(item)}
           style={[
             styles.countryItem,
-            {
-              backgroundColor: isSelected
-                ? "rgba(255,138,0,0.12)"
-                : "transparent",
-            },
+            { backgroundColor: isSelected ? "rgba(255,138,0,0.12)" : "transparent" },
           ]}
         >
           <Text style={styles.flag}>{item.flag}</Text>
-          <Text
-            style={[styles.countryName, { color: colors.foreground }]}
-            numberOfLines={1}
-          >
+          <Text style={[styles.countryName, { color: colors.foreground }]} numberOfLines={1}>
             {item.name}
           </Text>
           <Text style={[styles.dialCode, { color: isSelected ? colors.orange : colors.mutedForeground }]}>
             {item.dialCode}
           </Text>
-          {isSelected && (
-            <Feather name="check" size={16} color={colors.orange} />
-          )}
+          {isSelected && <Feather name="check" size={16} color={colors.orange} />}
         </Pressable>
       );
     },
@@ -116,31 +101,16 @@ export function CountryPicker({ selected, onSelect }: CountryPickerProps) {
       <Modal
         visible={visible}
         transparent
-        animationType="none"
+        animationType="slide"
         statusBarTranslucent
         onRequestClose={close}
       >
         <TouchableWithoutFeedback onPress={close}>
-          <Animated.View
-            entering={FadeIn.duration(200)}
-            exiting={FadeOut.duration(200)}
-            style={styles.backdrop}
-          />
+          <View style={styles.backdrop} />
         </TouchableWithoutFeedback>
 
-        <Animated.View
-          entering={SlideInDown.springify().damping(20).stiffness(200)}
-          exiting={SlideOutDown.duration(250)}
-          style={[
-            styles.sheet,
-            {
-              backgroundColor: "#0D35B0",
-              paddingBottom: insets.bottom + 16,
-            },
-          ]}
-        >
+        <View style={[styles.sheet, { backgroundColor: "#0D35B0", paddingBottom: insets.bottom + 16 }]}>
           <View style={[styles.handle, { backgroundColor: "rgba(255,255,255,0.2)" }]} />
-
           <Text style={styles.sheetTitle}>Select Country</Text>
 
           <View style={[styles.searchBar, { backgroundColor: "rgba(255,255,255,0.08)", borderColor: "rgba(255,255,255,0.15)" }]}>
@@ -184,7 +154,7 @@ export function CountryPicker({ selected, onSelect }: CountryPickerProps) {
               contentContainerStyle={{ paddingBottom: 16 }}
             />
           )}
-        </Animated.View>
+        </View>
       </Modal>
     </>
   );
@@ -200,14 +170,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
   },
-  triggerFlag: {
-    fontSize: 20,
-  },
-  triggerCode: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "700",
-  },
+  triggerFlag: { fontSize: 20 },
+  triggerCode: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0,0,0,0.6)",
@@ -248,11 +212,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
   },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    fontFamily: "Inter_400Regular",
-  },
+  searchInput: { flex: 1, fontSize: 15 },
   countryItem: {
     flexDirection: "row",
     alignItems: "center",
@@ -260,32 +220,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     gap: 12,
   },
-  flag: {
-    fontSize: 26,
-    lineHeight: 30,
-  },
-  countryName: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: "500",
-  },
-  dialCode: {
-    fontSize: 14,
-    fontWeight: "700",
-    minWidth: 44,
-    textAlign: "right",
-  },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    marginHorizontal: 20,
-  },
-  empty: {
-    alignItems: "center",
-    paddingTop: 60,
-    gap: 12,
-  },
-  emptyText: {
-    color: "rgba(255,255,255,0.4)",
-    fontSize: 16,
-  },
+  flag: { fontSize: 26, lineHeight: 30 },
+  countryName: { flex: 1, fontSize: 15, fontWeight: "500" },
+  dialCode: { fontSize: 14, fontWeight: "700", minWidth: 44, textAlign: "right" },
+  separator: { height: StyleSheet.hairlineWidth, marginHorizontal: 20 },
+  empty: { alignItems: "center", paddingTop: 60, gap: 12 },
+  emptyText: { color: "rgba(255,255,255,0.4)", fontSize: 16 },
 });

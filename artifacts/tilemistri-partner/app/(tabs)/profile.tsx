@@ -4,7 +4,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useApp } from "@/context/AppContext";
@@ -107,7 +106,7 @@ export default function ProfileScreen() {
         contentContainerStyle={[styles.scrollContent, isWeb && { paddingBottom: 34 }]}
         showsVerticalScrollIndicator={false}
       >
-        <Animated.View entering={FadeInDown.delay(100).springify()}>
+        <View>
           <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>SPECIALIZATIONS</Text>
           <View style={styles.tagsRow}>
             {profile.specializations.map((tag) => (
@@ -117,38 +116,37 @@ export default function ProfileScreen() {
               </View>
             ))}
           </View>
-        </Animated.View>
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(150).springify()}>
-          <View style={[styles.earningsSummary, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <LinearGradient
-              colors={["rgba(255,138,0,0.1)", "rgba(255,193,7,0.05)"]}
-              style={styles.earningsGradient}
+        <View style={[styles.earningsSummary, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <LinearGradient
+            colors={["rgba(255,138,0,0.1)", "rgba(255,193,7,0.05)"]}
+            style={styles.earningsGradient}
+          >
+            <View style={styles.earningsStat}>
+              <Text style={[styles.earningsValue, { color: colors.gold }]}>
+                ₹{(profile.totalEarnings / 100000).toFixed(1)}L
+              </Text>
+              <Text style={[styles.earningsSub, { color: colors.mutedForeground }]}>Total Earned</Text>
+            </View>
+            <Pressable
+              style={[styles.viewEarningsBtn, { borderColor: colors.orange }]}
+              onPress={() => router.push("/(tabs)/earnings")}
             >
-              <View style={styles.earningsStat}>
-                <Text style={[styles.earningsValue, { color: colors.gold }]}>
-                  ₹{(profile.totalEarnings / 100000).toFixed(1)}L
-                </Text>
-                <Text style={[styles.earningsSub, { color: colors.mutedForeground }]}>
-                  Total Earned
-                </Text>
-              </View>
-              <Pressable
-                style={[styles.viewEarningsBtn, { borderColor: colors.orange }]}
-                onPress={() => router.push("/(tabs)/earnings")}
-              >
-                <Text style={[styles.viewEarningsText, { color: colors.orange }]}>View Details</Text>
-                <Feather name="arrow-right" size={14} color={colors.orange} />
-              </Pressable>
-            </LinearGradient>
-          </View>
-        </Animated.View>
+              <Text style={[styles.viewEarningsText, { color: colors.orange }]}>View Details</Text>
+              <Feather name="arrow-right" size={14} color={colors.orange} />
+            </Pressable>
+          </LinearGradient>
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(200).springify()}>
+        <View>
           <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>ACCOUNT</Text>
           <View style={[styles.menuCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             {MENU_ITEMS.map((item, i) => (
-              <Pressable key={item.label} style={styles.menuItem}>
+              <Pressable
+                key={item.label}
+                style={({ pressed }) => [styles.menuItem, { opacity: pressed ? 0.7 : 1 }]}
+              >
                 <View style={[styles.menuIcon, { backgroundColor: colors.surface }]}>
                   <Feather name={item.icon as any} size={18} color={colors.orange} />
                 </View>
@@ -163,17 +161,18 @@ export default function ProfileScreen() {
               </Pressable>
             ))}
           </View>
-        </Animated.View>
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(300).springify()}>
-          <Pressable
-            style={[styles.logoutBtn, { backgroundColor: "rgba(255,68,68,0.1)", borderColor: "#FF4444" }]}
-            onPress={handleLogout}
-          >
-            <Feather name="log-out" size={18} color="#FF4444" />
-            <Text style={styles.logoutText}>Logout</Text>
-          </Pressable>
-        </Animated.View>
+        <Pressable
+          style={({ pressed }) => [
+            styles.logoutBtn,
+            { backgroundColor: "rgba(255,68,68,0.1)", borderColor: "#FF4444", opacity: pressed ? 0.75 : 1 },
+          ]}
+          onPress={handleLogout}
+        >
+          <Feather name="log-out" size={18} color="#FF4444" />
+          <Text style={styles.logoutText}>Logout</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -181,22 +180,9 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  headerTitle: {
-    color: "#FFFFFF",
-    fontSize: 26,
-    fontWeight: "900",
-    marginBottom: 16,
-  },
-  profileCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    marginBottom: 16,
-  },
+  header: { paddingHorizontal: 20, paddingBottom: 20 },
+  headerTitle: { color: "#FFFFFF", fontSize: 26, fontWeight: "900", marginBottom: 16 },
+  profileCard: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 16 },
   avatarContainer: { position: "relative" },
   avatar: {
     width: 72,
@@ -220,17 +206,8 @@ const styles = StyleSheet.create({
     borderColor: "#0A2A8B",
   },
   profileInfo: { flex: 1 },
-  profileName: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "800",
-    marginBottom: 2,
-  },
-  profilePhone: {
-    color: "rgba(255,255,255,0.7)",
-    fontSize: 14,
-    marginBottom: 4,
-  },
+  profileName: { color: "#FFFFFF", fontSize: 20, fontWeight: "800", marginBottom: 2 },
+  profilePhone: { color: "rgba(255,255,255,0.7)", fontSize: 14, marginBottom: 4 },
   profileCity: { fontSize: 12 },
   ratingBar: {
     flexDirection: "row",
@@ -239,133 +216,30 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 12,
   },
-  ratingItem: {
-    flex: 1,
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 6,
-  },
+  ratingItem: { flex: 1, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 6 },
   ratingStars: { flexDirection: "row", gap: 2 },
-  ratingValue: {
-    color: "#FFC107",
-    fontSize: 15,
-    fontWeight: "800",
-  },
-  ratingLabel: {
-    color: "rgba(255,255,255,0.7)",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  ratingDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: "rgba(255,255,255,0.15)",
-  },
+  ratingValue: { color: "#FFC107", fontSize: 15, fontWeight: "800" },
+  ratingLabel: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "600" },
+  ratingDivider: { width: 1, height: 24, backgroundColor: "rgba(255,255,255,0.15)" },
   scroll: { flex: 1 },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 100,
-    gap: 16,
-  },
-  sectionLabel: {
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 1,
-    marginBottom: 10,
-  },
-  tagsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  tag: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  tagText: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  earningsSummary: {
-    borderRadius: 20,
-    overflow: "hidden",
-    borderWidth: 1,
-  },
-  earningsGradient: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 20,
-  },
+  scrollContent: { padding: 16, paddingBottom: 100, gap: 16 },
+  sectionLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 1, marginBottom: 10 },
+  tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  tag: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1 },
+  tagText: { fontSize: 13, fontWeight: "600" },
+  earningsSummary: { borderRadius: 20, overflow: "hidden", borderWidth: 1 },
+  earningsGradient: { flexDirection: "row", alignItems: "center", padding: 20 },
   earningsStat: { flex: 1 },
-  earningsValue: {
-    fontSize: 28,
-    fontWeight: "900",
-    marginBottom: 2,
-  },
+  earningsValue: { fontSize: 28, fontWeight: "900", marginBottom: 2 },
   earningsSub: { fontSize: 12 },
-  viewEarningsBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  viewEarningsText: {
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  menuCard: {
-    borderRadius: 20,
-    overflow: "hidden",
-    borderWidth: 1,
-  },
-  menuItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 14,
-    gap: 12,
-    position: "relative",
-  },
-  menuIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  menuLabel: {
-    fontSize: 15,
-    fontWeight: "600",
-    marginBottom: 2,
-  },
+  viewEarningsBtn: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
+  viewEarningsText: { fontSize: 13, fontWeight: "700" },
+  menuCard: { borderRadius: 20, overflow: "hidden", borderWidth: 1 },
+  menuItem: { flexDirection: "row", alignItems: "center", padding: 14, gap: 12, position: "relative" },
+  menuIcon: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  menuLabel: { fontSize: 15, fontWeight: "600", marginBottom: 2 },
   menuSub: { fontSize: 12 },
-  menuDivider: {
-    position: "absolute",
-    bottom: 0,
-    left: 64,
-    right: 14,
-    height: StyleSheet.hairlineWidth,
-  },
-  logoutBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  logoutText: {
-    color: "#FF4444",
-    fontSize: 16,
-    fontWeight: "700",
-  },
+  menuDivider: { position: "absolute", bottom: 0, left: 64, right: 14, height: StyleSheet.hairlineWidth },
+  logoutBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, padding: 16, borderRadius: 16, borderWidth: 1 },
+  logoutText: { color: "#FF4444", fontSize: 16, fontWeight: "700" },
 });

@@ -9,7 +9,6 @@ import {
   TextInput,
   View,
 } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { JobCard } from "@/components/JobCard";
@@ -84,12 +83,7 @@ export default function JobsScreen() {
                 },
               ]}
             >
-              <Text
-                style={[
-                  styles.filterText,
-                  { color: filter === f ? "#FFFFFF" : colors.mutedForeground },
-                ]}
-              >
+              <Text style={[styles.filterText, { color: filter === f ? "#FFFFFF" : colors.mutedForeground }]}>
                 {f}
               </Text>
             </Pressable>
@@ -114,12 +108,7 @@ export default function JobsScreen() {
                 size={13}
                 color={sort === s ? colors.gold : colors.mutedForeground}
               />
-              <Text
-                style={[
-                  styles.sortText,
-                  { color: sort === s ? colors.gold : colors.mutedForeground },
-                ]}
-              >
+              <Text style={[styles.sortText, { color: sort === s ? colors.gold : colors.mutedForeground }]}>
                 {s}
               </Text>
             </Pressable>
@@ -141,11 +130,7 @@ export default function JobsScreen() {
             </Text>
           </View>
         ) : (
-          sorted.map((job, i) => (
-            <Animated.View key={job.id} entering={FadeInDown.delay(i * 60).springify()}>
-              <JobCard job={job} />
-            </Animated.View>
-          ))
+          sorted.map((job) => <JobCard key={job.id} job={job} />)
         )}
       </ScrollView>
     </View>
@@ -154,20 +139,9 @@ export default function JobsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: {
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-  },
-  headerTitle: {
-    color: "#FFFFFF",
-    fontSize: 26,
-    fontWeight: "900",
-    marginBottom: 2,
-  },
-  headerSub: {
-    fontSize: 14,
-    marginBottom: 14,
-  },
+  header: { paddingHorizontal: 16, paddingBottom: 12 },
+  headerTitle: { color: "#FFFFFF", fontSize: 26, fontWeight: "900", marginBottom: 2 },
+  headerSub: { fontSize: 14, marginBottom: 14 },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
@@ -178,14 +152,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 12,
   },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    fontFamily: "Inter_400Regular",
-  },
-  filtersRow: {
-    marginBottom: 8,
-  },
+  searchInput: { flex: 1, fontSize: 15 },
+  filtersRow: { marginBottom: 8 },
   filterChip: {
     paddingHorizontal: 14,
     paddingVertical: 7,
@@ -193,13 +161,8 @@ const styles = StyleSheet.create({
     marginRight: 8,
     borderWidth: 1,
   },
-  filterText: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  sortRow: {
-    marginBottom: 4,
-  },
+  filterText: { fontSize: 13, fontWeight: "600" },
+  sortRow: { marginBottom: 4 },
   sortChip: {
     flexDirection: "row",
     alignItems: "center",
@@ -210,25 +173,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginRight: 8,
   },
-  sortText: {
-    fontSize: 12,
-    fontWeight: "600",
-  },
+  sortText: { fontSize: 12, fontWeight: "600" },
   scroll: { flex: 1 },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 100,
-  },
-  empty: {
-    alignItems: "center",
-    paddingTop: 80,
-    gap: 12,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-  },
-  emptySub: {
-    fontSize: 14,
-  },
+  scrollContent: { padding: 16, paddingBottom: 100 },
+  empty: { alignItems: "center", paddingTop: 80, gap: 12 },
+  emptyTitle: { fontSize: 20, fontWeight: "700" },
+  emptySub: { fontSize: 14 },
 });
